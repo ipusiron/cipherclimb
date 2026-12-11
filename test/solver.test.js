@@ -105,3 +105,25 @@ test('Gの中間報告とAの途中停止', () => {
   })) assert.equal(stopped[field], value);
   assert.throws(() => climb(config(1, { fixedMap: { A: 'T', B: 'T' } })).next(), /conflicts/);
 });
+
+test('short UI report intervals preserve every completed-search result and random call', () => {
+  const run = (interval) => {
+    let calls = 0;
+    const options = config(1, { maxTries: 501 }, { usePartial: true });
+    const rng = options.rng;
+    options.rng = () => { calls++; return rng(); };
+    const iterator = climb(options, interval);
+    let previous = 0;
+    let step = iterator.next();
+    while (!step.done) {
+      assert.ok(step.value.triesDone - previous <= interval);
+      previous = step.value.triesDone;
+      step = iterator.next();
+    }
+    return { result: step.value, calls };
+  };
+  assert.deepEqual(run(50), run(500));
+  for (const interval of [0, -1, 0.5, Infinity]) {
+    assert.throws(() => climb(config(), interval).next(), RangeError);
+  }
+});

@@ -83,7 +83,7 @@ test('YAML identifiers, block lists and relative image references remain valid',
   for (const key of ['category_ja', 'category_en', 'tags']) assert.match(metadata, new RegExp(`${key}:\\r?\\n  - `));
   const paths = [...readme.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map((m) => m[1]).filter((p) => !/^https?:/.test(p));
   assert.equal(paths.length, 3);
-  assert.deepEqual(paths, ['assets/screenshot2.png', 'assets/screenshot3.png', 'assets/screenshot4.png']);
+  assert.deepEqual(paths, ['assets/screenshot2.png', 'assets/screenshot5.png', 'assets/screenshot4.png']);
   for (const path of paths) assert.ok(existsSync(new URL(path, root)), path);
   for (const file of ['README.md', 'CLAUDE.md', 'index.html']) {
     assert.doesNotMatch(read(file), /NGSL|cdn\.jsdelivr\.net|最大5000/, file);

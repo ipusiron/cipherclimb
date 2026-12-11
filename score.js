@@ -18,11 +18,15 @@ export const MODEL = {
   tri: decodeRows(TRIGRAM_ROWS),
 };
 
-export function wordMatches(word, dictionary, usePartial) {
+const dictionaryLengths = (dictionary) => [...new Set([...dictionary].map((word) => word.length))]
+  .filter((length) => length >= MIN_WORD_LENGTH).sort((a, b) => a - b);
+
+export function wordMatches(word, dictionary, usePartial, lengths) {
   if (word.length < MIN_WORD_LENGTH) return false;
   if (dictionary.has(word)) return true;
   if (!usePartial) return false;
-  for (let n = MIN_WORD_LENGTH; n < word.length; n++) {
+  for (const n of lengths || dictionaryLengths(dictionary)) {
+    if (n >= word.length) break;
     if (dictionary.has(word.slice(0, n))) return true;
   }
   return false;
@@ -34,6 +38,7 @@ export function createScorer(prepared, options) {
   const n = letters.length;
   const buffer = new Int8Array(n);
   const { uni, bi, tri } = MODEL;
+  const lengths = options.useDict && options.usePartial ? dictionaryLengths(options.dictionary) : [];
   return function score(keyIdx) {
     for (let i = 0; i < n; i++) buffer[i] = keyIdx[letters[i]];
     let total = 0;
@@ -49,7 +54,7 @@ export function createScorer(prepared, options) {
       for (const word of words) {
         let decoded = '';
         for (let i = 0; i < word.length; i++) decoded += ALPHABET[keyIdx[word[i]]];
-        if (wordMatches(decoded, options.dictionary, options.usePartial)) count++;
+        if (wordMatches(decoded, options.dictionary, options.usePartial, lengths)) count++;
       }
       total += count * options.dictWeight;
     }

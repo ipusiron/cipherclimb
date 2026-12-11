@@ -51,7 +51,8 @@ const keyToIdx = (key) => Int8Array.from(key, (ch) => ch.charCodeAt(0) - 65);
 const idxToKey = (idx) => Array.from(idx, (i) => ALPHABET[i]).join('');
 
 // 乱数の呼び出し順も再現性の契約に含む。中間報告では乱数を消費しない。
-export function* climb(config) {
+export function* climb(config, reportEvery = REPORT_EVERY) {
+  if (!Number.isSafeInteger(reportEvery) || reportEvery < 1) throw new RangeError('invalid report interval');
   const fixed = normalizeFixedMap(config.fixedMap);
   if (findFixedConflicts(fixed).length) throw new Error('fixed map has conflicts');
   const score = createScorer(prepareText(config.cipherText), config.scoring);
@@ -115,7 +116,7 @@ export function* climb(config) {
         history.push(point);
         pending.push(point);
       }
-      if (i % REPORT_EVERY === 0) {
+      if (i % reportEvery === 0) {
         yield {
           restart: r, iteration: i, triesDone, totalTries, temperature: T,
           currentScore: cur, restartBestScore: best,

@@ -304,7 +304,8 @@ async function startClimb() {
   renderAnnounce();
   byId('highlightedText').classList.add('processing');
 
-  const iterator = climb(config);
+  // 描画と停止操作へ戻る間隔だけを短くし、探索と乱数の順序は保つ。
+  const iterator = climb(config, 50);
   let pointCount = 0;
   try {
     initChart();
@@ -329,6 +330,7 @@ async function startClimb() {
       statusState = { kind: 'progress', snapshot, config };
       renderStatus();
       progressBar.value = snapshot.triesDone;
+      await new Promise((resolve) => setTimeout(resolve, 0));
       if (cancelRequested) {
         resultState = { kind: 'result', result: snapshot, config };
         renderResult();
@@ -339,7 +341,6 @@ async function startClimb() {
         iterator.return();
         break;
       }
-      await new Promise((resolve) => setTimeout(resolve, 0));
     }
   } catch {
     runMessageState = { level: 'error', items: [{ key: 'run.error.runtime' }] };

@@ -51,3 +51,23 @@ test('20個のランダム鍵でも直接採点と復号後採点が整数で一
     assert.equal(actual, scoreText(decrypt(SAMPLE_CIPHER, key), scoring));
   }
 });
+
+test('partial matching probes only word lengths present in the dictionary', () => {
+  const dictionary = new Set(['THE', 'SEVEN', 'ELEVENLETTR']);
+  const requested = [];
+  const has = dictionary.has.bind(dictionary);
+  dictionary.has = (word) => { requested.push(word.length); return has(word); };
+  assert.equal(wordMatches('Z'.repeat(10000), dictionary, true), false);
+  assert.deepEqual(requested, [10000, 3, 5, 11]);
+  assert.equal(wordMatches('THE' + 'Z'.repeat(9997), dictionary, true), true);
+});
+
+test('bounded partial matching retains full and prefix scores for every bundled word', () => {
+  for (const { words } of Object.values(DICTIONARIES)) {
+    for (const word of words) {
+      if (word.length < 3) continue;
+      assert.equal(wordMatches(word, words, true), true);
+      assert.equal(wordMatches(word + 'ZZZZZZZZZZZZZZZZZZZZ', words, true), true);
+    }
+  }
+});
