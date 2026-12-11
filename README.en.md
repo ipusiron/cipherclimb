@@ -33,8 +33,8 @@ with the button in the top right corner.
 ![Decryption result on the light theme](assets/screenshot2.png)
 > *Result for seed 2 with no fixed key: the score breakdown, both history lines, the key and 80 highlighted words*
 
-![The same result on the dark theme](assets/screenshot3.png)
-> *The same result on the dark theme, keeping the yellow highlight readable*
+![Stopped search and its best result](assets/screenshot5.png)
+> *A search with partial matching enabled, stopped partway through. It shows the best key, score and plaintext found before stopping.*
 
 ![Fixed key and search settings](assets/screenshot4.png)
 > *The input card with the 8 sample fixed mappings and seed 2, before the run*
@@ -42,6 +42,8 @@ with the button in the top right corner.
 ---
 
 ## ✨ Features
+
+The theme button at the top switches between light and dark modes.
 
 - A reproducible search driven by a seed, and the best key so far when you stop it early
 - Letter frequency, n-gram and word list scoring, each switchable, with the current and best score plotted
@@ -56,6 +58,8 @@ with the button in the top right corner.
 3. Change the seed, or turn simulated annealing off, and compare. A blank seed draws a new seed each run
 4. Pin the mappings you already know as a fixed key. "Load the sample fixed key" belongs to the default ciphertext
 5. Stop shows the best key found so far, and Copy takes the plaintext out
+
+You can also stop searches on long inputs. The interface yields to user interaction at least every 50 trials and shows the best result found when stopped. Response time depends on the device and input.
 
 "Clear the fixed key" returns all 26 letters to unset. Settings are read once at the start, and the
 run keeps them until it finishes.
@@ -156,6 +160,9 @@ The word list adds "weight / 100" for every matching word of 3 or more letters. 
 weight of 100 that is +1.00 per word.
 Prefix matching also credits prefixes of 3 or more letters. Highlighting always uses exact matches
 only, so the highlight count can differ from the number of scored words.
+Only lengths present in the dictionary need checking. For example, a dictionary containing only
+3- and 5-letter words needs no checks for 4-letter prefixes or prefixes longer than 5 letters,
+even on long inputs. This keeps the same matching and scoring rules.
 
 The statistics come from 10 works on Project Gutenberg, 5,141,270 letters in all. They contain 623
 observed bigrams and 8,604 observed trigrams.
@@ -269,7 +276,8 @@ cipherclimb/                                     # Solver for monoalphabetic sub
 │   ├── screenshot.png                           # Older screen (not linked from the README)
 │   ├── screenshot2.png                          # Result on the light theme
 │   ├── screenshot3.png                          # The same result on the dark theme
-│   └── screenshot4.png                          # Input card with the sample fixed key
+│   ├── screenshot4.png                          # Input card with the sample fixed key
+│   └── screenshot5.png                          # A stopped search with partial matching
 ├── chart.js                                     # Score history drawn with Chart.js
 ├── CLAUDE.md                                    # Development guide for AI assistants
 ├── dictionaries.js                              # Word lists and their display names
